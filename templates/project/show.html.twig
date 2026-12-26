@@ -1,0 +1,17 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<h1>{{ project.name }}</h1>
+<section class="card">
+    <p><strong>Groupe :</strong> {{ project.team ? project.team.name : 'Personnel' }} · <strong>Responsable :</strong> {{ project.manager ? project.manager.name : '—' }}</p>
+    <p class="pre">{{ project.description }}</p>
+    <p>Avancement : {{ ui.bar(project.progress) }}</p>
+    {% if is_granted('MANAGE', project) %}<a class="button" href="{{ path('project_edit', {id: project.id}) }}">Modifier</a>{% endif %}
+    {% if is_granted('DELETE', project) %}{{ ui.post(path('project_delete', {id: project.id}), 'Supprimer le projet et ses tâches', 'danger') }}{% endif %}
+</section>
+<section class="card">
+    <h2>Tâches {% if is_granted('MANAGE', project) %}<a class="button" href="{{ path('task_new_project', {id: project.id}) }}">Ajouter</a>{% endif %}</h2>
+    {{ ui.tasks(project.tasks) }}
+</section>
+<section class="card"><h2>Événements du projet</h2>{{ ui.events(project.events) }}</section>
+{% endblock %}

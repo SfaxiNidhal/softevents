@@ -1,0 +1,22 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<h1>{{ team.name }}</h1>
+<section class="card">
+    <p class="pre">{{ team.description }}</p>
+    <table><tr><th>Membre</th><th>E-mail</th><th>Rôle</th><th></th></tr>
+    {% for m in team.memberships %}<tr><td>{{ m.user.name }}</td><td>{{ m.user.email }}</td><td>{{ m.role.label }}</td><td>
+        {% if is_granted('TEAM_MANAGE', team) %}
+            {% if m.role.value == 'member' %}{{ ui.post(path('member_action', {id: m.id, action: 'promote'}), 'Nommer administrateur', 'secondary') }}{% else %}{{ ui.post(path('member_action', {id: m.id, action: 'demote'}), 'Passer membre', 'secondary') }}{% endif %}
+        {% endif %}
+        {% if is_granted('TEAM_MANAGE', team) or m.user == app.user %}{{ ui.post(path('member_action', {id: m.id, action: 'remove'}), m.user == app.user ? 'Quitter' : 'Retirer', 'danger') }}{% endif %}
+    </td></tr>{% endfor %}</table>
+</section>
+{% if is_granted('TEAM_MANAGE', team) %}
+<section class="card"><h2>Inviter par e-mail</h2>
+<form method="post" action="{{ path('team_invite', {id: team.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+    <input type="email" name="email" required maxlength="180"><button>Envoyer l'invitation</button>
+</form></section>
+{% endif %}
+{% endblock %}

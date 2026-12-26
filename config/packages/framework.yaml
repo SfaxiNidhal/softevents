@@ -1,0 +1,32 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    handle_all_throwables: true
+    csrf_protection: true
+    default_locale: fr
+    form: true
+    assets: true
+    translator:
+        enabled: true
+    session:
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: lax
+    php_errors: { log: true }
+    router:
+        default_uri: '%env(APP_URL)%'
+    validation:
+        enabled: true
+        enable_attributes: true
+    rate_limiter:
+        email_form:
+            policy: fixed_window
+            lock_factory: null
+            limit: 5
+            interval: '15 minutes'
+when@test:
+    framework:
+        test: true
+        session: { storage_factory_id: session.storage.factory.mock_file }
+        rate_limiter:
+            email_form: { policy: no_limit }

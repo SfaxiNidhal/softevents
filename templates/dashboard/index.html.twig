@@ -1,0 +1,20 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<h1>Bonjour {{ app.user.name }}</h1>
+{% set late = tasks|filter(t => t.late)|length %}
+{% set total = 0 %}{% for p in projects %}{% set total = total + p.progress %}{% endfor %}
+<div class="stats">
+    <div class="stat"><span>Tâches ouvertes</span><strong>{{ tasks|length }}</strong></div>
+    <div class="stat {{ late ? 'alert' : '' }}"><span>En retard</span><strong>{{ late }}</strong></div>
+    <div class="stat"><span>Événements à venir</span><strong>{{ events|length }}{{ events|length == 6 ? '+' : '' }}</strong></div>
+    <div class="stat"><span>Avancement moyen</span><strong>{{ projects|length ? (total / projects|length)|round : 0 }} %</strong></div>
+</div>
+<section class="card"><h2>Mes tâches ouvertes</h2>{{ ui.tasks(tasks) }}</section>
+<section class="card"><h2>Prochains événements</h2>{{ ui.events(events) }}</section>
+<section class="card"><h2>Avancement des projets</h2>
+<table><tr><th>Projet</th><th>Responsable</th><th>Avancement</th></tr>
+{% for p in projects %}<tr><td><a href="{{ path('project_show', {id: p.id}) }}">{{ p.name }}</a></td><td>{{ p.manager ? p.manager.name : '—' }}</td><td>{{ ui.bar(p.progress) }}</td></tr>
+{% else %}<tr><td colspan="3">Aucun projet.</td></tr>{% endfor %}
+</table></section>
+{% endblock %}

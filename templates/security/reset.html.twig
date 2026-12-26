@@ -1,0 +1,9 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<section class="card narrow">
+<h1>Nouveau mot de passe</h1>
+{{ form_start(form) }}{{ form_widget(form) }}<button>Enregistrer</button>{{ form_end(form) }}
+<p><a href="{{ path('login') }}">Retour à la connexion</a></p>
+</section>
+{% endblock %}

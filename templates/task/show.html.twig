@@ -1,0 +1,26 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<h1>{{ task.title }} <span class="badge {{ task.status.value }}">{{ task.status.label }}</span></h1>
+<section class="card">
+    <p><strong>Responsable :</strong> {{ task.assignee ? task.assignee.name : '—' }} · <strong>Échéance :</strong> {{ task.dueAt ? task.dueAt|date('d/m/Y H:i') : '—' }}</p>
+    <p class="pre">{{ task.description }}</p>
+    <p>{% if task.project %}<a href="{{ path('project_show', {id: task.project.id}) }}">Retour au projet</a>{% else %}<a href="{{ path('event_show', {id: task.event.id}) }}">Retour à l'événement</a>{% endif %}</p>
+    {% if is_granted('TASK_STATUS', task) %}
+    <form method="post" action="{{ path('task_status', {id: task.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+        <select name="status">{% for s in statuses %}<option value="{{ s.value }}" {% if s == task.status %}selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+        <button>Changer le statut</button>
+    </form>
+    {% endif %}
+    {% if is_granted('TASK_MANAGE', task) %}<a class="button" href="{{ path('task_edit', {id: task.id}) }}">Modifier</a> {{ ui.post(path('task_delete', {id: task.id}), 'Supprimer', 'danger') }}{% endif %}
+</section>
+<section class="card">
+    <h2>Commentaires</h2>
+    {% for c in task.comments %}<p><strong>{{ c.author.name }}</strong> <small>{{ c.createdAt|date('d/m/Y H:i') }}</small><br><span class="pre">{{ c.body }}</span></p>{% else %}<p>Aucun commentaire.</p>{% endfor %}
+    <form method="post" action="{{ path('task_comment', {id: task.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+        <textarea name="body" maxlength="2000" required></textarea><button>Commenter</button>
+    </form>
+</section>
+{% endblock %}

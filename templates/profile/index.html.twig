@@ -1,0 +1,12 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<h1>Mon compte</h1>
+<section class="card"><p>{{ app.user.name }} — {{ app.user.email }}</p></section>
+<section class="card"><h2>Abonnement à mon agenda</h2>
+    <p>Ajoutez cette adresse privée dans Google Agenda, Outlook ou Apple Calendrier. Ne la partagez pas.</p>
+    <input readonly value="{{ url('calendar_feed', {token: app.user.feedToken}) }}">
+    {{ ui.post(path('profile_feed'), 'Générer un nouveau lien', 'secondary') }}
+</section>
+<section class="card"><h2>Changer mon mot de passe</h2>{{ form_start(form) }}{{ form_widget(form) }}<button>Enregistrer</button>{{ form_end(form) }}</section>
+{% endblock %}

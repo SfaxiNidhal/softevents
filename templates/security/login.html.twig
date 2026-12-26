@@ -1,0 +1,15 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<section class="card narrow">
+<h1>Connexion</h1>
+{% if error %}<p class="flash error">{% if error.messageKey starts with 'Too many' %}Trop de tentatives : réessayez dans quelques minutes.{% elseif error.messageKey == 'Invalid credentials.' or error.messageKey == 'Invalid CSRF token.' %}Identifiants incorrects ou session expirée.{% else %}{{ error.messageKey }}{% endif %}</p>{% endif %}
+<form method="post">
+    <label for="u">E-mail</label><input id="u" type="email" name="_username" value="{{ email }}" autocomplete="username" required>
+    <label for="p">Mot de passe</label><input id="p" type="password" name="_password" autocomplete="current-password" required>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+    <button>Se connecter</button>
+</form>
+<p><a href="{{ path('register') }}">Créer un compte</a> · <a href="{{ path('password_forgot') }}">Mot de passe oublié</a></p>
+</section>
+{% endblock %}

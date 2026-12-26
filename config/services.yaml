@@ -1,0 +1,9 @@
+parameters:
+    upload_dir: '%kernel.project_dir%/var/uploads'
+    mail_from: '%env(MAIL_FROM)%'
+
+services:
+    _defaults: { autowire: true, autoconfigure: true }
+    App\:
+        resource: ../src/
+        exclude: ['../src/Entity/', '../src/Enum/', '../src/Kernel.php']

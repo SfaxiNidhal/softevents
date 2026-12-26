@@ -1,0 +1,17 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+{% set months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'] %}
+<h1>{{ months[first.format('n') - 1] }} {{ first|date('Y') }}
+    <a class="button" href="{{ path('calendar', {month: first|date_modify('-1 month')|date('Y-m')}) }}">←</a>
+    <a class="button" href="{{ path('calendar', {month: first|date_modify('+1 month')|date('Y-m')}) }}">→</a></h1>
+<div class="month">
+    {% for d in ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] %}<strong>{{ d }}</strong>{% endfor %}
+    {% for day in days %}
+    <div class="{{ day.date|date('m') != first|date('m') ? 'other' : '' }}">
+        <small>{{ day.date|date('j') }}</small>
+        {% for e in day.events %}<a class="chip {{ e.status.value }}" href="{{ path('event_show', {id: e.id}) }}">{{ e.startAt|date('H:i') }} {{ e.title }}</a>{% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

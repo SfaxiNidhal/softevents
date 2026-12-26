@@ -1,0 +1,6 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<h1>Événements <a class="button" href="{{ path('event_new') }}">Nouvel événement</a></h1>
+<section class="card">{{ ui.events(events) }}</section>
+{% endblock %}

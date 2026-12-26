@@ -1,0 +1,8 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<h1>Projets <a class="button" href="{{ path('project_new') }}">Nouveau projet</a></h1>
+<section class="card"><table><tr><th>Projet</th><th>Groupe</th><th>Responsable</th><th>Avancement</th></tr>
+{% for p in projects %}<tr><td><a href="{{ path('project_show', {id: p.id}) }}">{{ p.name }}</a></td><td>{{ p.team ? p.team.name : 'Personnel' }}</td><td>{{ p.manager ? p.manager.name : '—' }}</td><td>{{ ui.bar(p.progress) }}</td></tr>
+{% else %}<tr><td colspan="4">Aucun projet.</td></tr>{% endfor %}</table></section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% macro post(url, label, class) %}
+<form method="post" action="{{ url }}" class="inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+    <button class="{{ class|default('') }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro bar(value) %}<progress max="100" value="{{ value }}"></progress> <span>{{ value }} %</span>{% endmacro %}
+
+{% macro tasks(list) %}
+<table class="tasks">
+    <tr><th>Tâche</th><th>Responsable</th><th>Échéance</th><th>Statut</th></tr>
+    {% for t in list %}
+    <tr>
+        <td><a href="{{ path('task_show', {id: t.id}) }}">{{ t.title }}</a></td>
+        <td>{{ t.assignee ? t.assignee.name : '—' }}</td>
+        <td {% if t.late %}class="late"{% endif %}>{{ t.dueAt ? t.dueAt|date('d/m/Y H:i') : '—' }}{% if t.late %} (en retard){% endif %}</td>
+        <td><span class="badge {{ t.status.value }}">{{ t.status.label }}</span></td>
+    </tr>
+    {% else %}<tr><td colspan="4">Aucune tâche.</td></tr>{% endfor %}
+</table>
+{% endmacro %}
+
+{% macro events(list) %}
+{% set short = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'] %}
+<ul class="events">
+    {% for e in list %}
+    <li>
+        <span class="date"><strong>{{ e.startAt|date('d') }}</strong>{{ short[e.startAt|date('n') - 1] }}</span>
+        <span class="info"><a href="{{ path('event_show', {id: e.id}) }}">{{ e.title }}</a>
+            <small>{{ e.startAt|date('H:i') }} · {{ e.team ? e.team.name : 'Personnel' }}{% if e.location %} · {{ e.location }}{% endif %}</small></span>
+        <span class="badge {{ e.status.value }}">{{ e.status.label }}</span>
+    </li>
+    {% else %}<li class="empty">Aucun événement.</li>{% endfor %}
+</ul>
+{% endmacro %}

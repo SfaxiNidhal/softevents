@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SoftEvents{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+{% set route = app.request.attributes.get('_route')|default('') %}
+<body class="{{ app.user ? 'app' : 'auth' }}">
+{% if app.user %}
+    <input type="checkbox" id="menu" aria-label="Menu">
+    <div class="topbar"><label for="menu">☰</label><span class="brand">SoftEvents</span></div>
+    <aside>
+        <a class="brand" href="{{ path('dashboard') }}"><span class="logo">S</span> SoftEvents</a>
+        <nav>
+            <a href="{{ path('dashboard') }}" class="{{ route starts with 'dashboard' ? 'on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z"/></svg><span>Tableau de bord</span></a>
+            <a href="{{ path('event_index') }}" class="{{ route starts with 'event_' ? 'on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span>Événements</span></a>
+            <a href="{{ path('calendar') }}" class="{{ route starts with 'calendar' ? 'on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 14h2M13 14h2M9 17h2"/></svg><span>Calendrier</span></a>
+            <a href="{{ path('project_index') }}" class="{{ route starts with 'project_' ? 'on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Projets</span></a>
+            <a href="{{ path('team_index') }}" class="{{ route starts with 'team_' ? 'on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 11a3 3 0 0 0 0-6M17 14a6 6 0 0 1 4 6"/></svg><span>Groupes</span></a>
+            {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('admin') }}" class="{{ route starts with 'admin' ? 'on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg><span>Administration</span></a>{% endif %}
+        </nav>
+        <div class="me">
+            <a href="{{ path('profile') }}"><span class="avatar">{{ app.user.name|slice(0, 1)|upper }}</span><span>{{ app.user.name }}<small>Mon compte</small></span></a>
+            <a class="quit" href="{{ logout_path() }}">Déconnexion</a>
+        </div>
+    </aside>
+{% else %}
+    <div class="hero">
+        <span class="logo">S</span>
+        <h2>SoftEvents</h2>
+        <p>Organisez vos événements, partagez les tâches et suivez l'avancement de vos équipes.</p>
+        <ul><li>Groupes et responsables</li><li>Calendrier et export vers votre agenda</li><li>Invitations et rappels par e-mail</li></ul>
+    </div>
+{% endif %}
+<main>
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}<p class="flash {{ type }}" role="status">{{ message }}</p>{% endfor %}
+    {% endfor %}
+    {% block body %}{% endblock %}
+</main>
+</body>
+</html>

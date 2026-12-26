@@ -1,0 +1,34 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<h1>{{ event.title }} <span class="badge {{ event.status.value }}">{{ event.status.label }}</span></h1>
+<section class="card">
+    <p><strong>Du</strong> {{ event.startAt|date('d/m/Y H:i') }} <strong>au</strong> {{ event.endAt|date('d/m/Y H:i') }}</p>
+    <p><strong>Lieu :</strong> {{ event.location ?: '—' }} · <strong>Groupe :</strong> {{ event.team ? event.team.name : 'Personnel' }} · <strong>Catégorie :</strong> {{ event.category ?: '—' }} · <strong>Organisateur :</strong> {{ event.owner.name }}</p>
+    {% if event.project %}<p><strong>Projet :</strong> <a href="{{ path('project_show', {id: event.project.id}) }}">{{ event.project.name }}</a></p>{% endif %}
+    <p class="pre">{{ event.description }}</p>
+    {% if event.attachment %}<p><a href="{{ path('event_attachment', {id: event.id}) }}">Télécharger la pièce jointe (PDF)</a></p>{% endif %}
+    <h3>Ajouter à mon agenda</h3>
+    <p><a class="button" href="{{ google }}" target="_blank" rel="noopener noreferrer">Google Agenda</a>
+       <a class="button" href="{{ outlook }}" target="_blank" rel="noopener noreferrer">Outlook</a>
+       <a class="button" href="{{ path('event_ics', {id: event.id}) }}">Fichier .ics (Apple, autres)</a></p>
+    {% if is_granted('MANAGE', event) %}<p><a class="button" href="{{ path('event_edit', {id: event.id}) }}">Modifier</a> {{ ui.post(path('event_delete', {id: event.id}), 'Supprimer', 'danger') }}</p>{% endif %}
+</section>
+<section class="card">
+    <h2>Participants</h2>
+    <table>{% for p in event.participations %}<tr><td>{{ p.user.name }}</td><td><span class="badge {{ p.answer.value }}">{{ p.answer.label }}</span></td></tr>{% else %}<tr><td>Aucune invitation.</td></tr>{% endfor %}</table>
+    {% set mine = null %}{% for p in event.participations %}{% if p.user == app.user %}{% set mine = p %}{% endif %}{% endfor %}
+    {% if mine %}<p>Ma réponse : {{ ui.post(path('event_answer', {id: event.id, answer: 'yes'}), 'Je participe') }} {{ ui.post(path('event_answer', {id: event.id, answer: 'no'}), 'Je ne participe pas', 'secondary') }}</p>{% endif %}
+    {% if is_granted('MANAGE', event) and candidates %}
+    <form method="post" action="{{ path('event_invite', {id: event.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+        {% for u in candidates %}<label class="check"><input type="checkbox" name="users[]" value="{{ u.id }}"> {{ u.name }}</label>{% endfor %}
+        <button>Inviter par e-mail</button>
+    </form>
+    {% endif %}
+</section>
+<section class="card">
+    <h2>Tâches {% if is_granted('MANAGE', event) %}<a class="button" href="{{ path('task_new_event', {id: event.id}) }}">Ajouter</a>{% endif %}</h2>
+    {{ ui.tasks(event.tasks) }}
+</section>
+{% endblock %}

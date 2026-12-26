@@ -1,0 +1,51 @@
+name: softevents2
+
+x-app: &app
+  image: softevents:local
+  environment:
+    APP_ENV: prod
+    APP_DEBUG: "0"
+    APP_SECRET: ${APP_SECRET:?lancez ./demarrer.sh}
+    APP_URL: http://localhost:${APP_PORT:-8080}
+    DATABASE_URL: "mysql://softevent:${DB_PASSWORD}@db:3306/softevent?serverVersion=mariadb-10.11.0&charset=utf8mb4"
+    MAILER_DSN: ${MAILER_DSN:-smtp://mail:1025}
+    MAIL_FROM: ${MAIL_FROM:-no-reply@softevents.local}
+    DEMO_DATA: ${DEMO_DATA:-1}
+
+services:
+  app:
+    <<: *app
+    build: { context: .., dockerfile: docker/Dockerfile }
+    ports: ["127.0.0.1:${APP_PORT:-8080}:80"]
+    volumes: [uploads:/var/www/app/var/uploads]
+    depends_on:
+      db: { condition: service_healthy }
+
+  scheduler:
+    <<: *app
+    user: www-data
+    command: ["sh", "-c", "while true; do php bin/console app:send-reminders; sleep 900; done"]
+    depends_on: [app]
+
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: softevent
+      MARIADB_USER: softevent
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: [db-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Boîte mail de test : aucun message ne sort de votre machine
+  mail:
+    image: axllent/mailpit
+    ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
+
+volumes:
+  db-data:
+  uploads:

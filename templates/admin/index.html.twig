@@ -1,0 +1,10 @@
+{% extends "base.html.twig" %}
+{% import "_macros.html.twig" as ui %}
+{% block body %}
+<h1>Administration</h1>
+<section class="card"><h2>Utilisateurs</h2><table><tr><th>Nom</th><th>E-mail</th><th>État</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.name }}{% if u.admin %} (admin){% endif %}</td><td>{{ u.email }}</td><td>{{ not u.active ? 'Désactivé' : (u.verified ? 'Actif' : 'Non vérifié') }}</td>
+<td>{% if u != app.user %}{{ ui.post(path('admin_user_toggle', {id: u.id}), u.active ? 'Désactiver' : 'Réactiver', 'secondary') }}{% endif %}</td></tr>{% endfor %}</table></section>
+<section class="card"><h2>Catégories</h2><table>{% for c in categories %}<tr><td>{{ c.name }}</td><td>{{ ui.post(path('admin_category_delete', {id: c.id}), 'Supprimer', 'danger') }}</td></tr>{% endfor %}</table>
+{{ form_start(form) }}{{ form_widget(form) }}<button>Ajouter</button>{{ form_end(form) }}</section>
+{% endblock %}
